@@ -1,0 +1,14 @@
+[Unit]
+Description=My Node Express App
+After=network.target
+ 
+[Service]
+Type=simple
+User={{ ansible_user }}
+WorkingDirectory=/home/{{ ansible_user }}/myapp
+ExecStart=/usr/bin/node /home/{{ ansible_user }}/myapp/index.js
+Restart=on-failure
+Environment=NODE_ENV=production
+ 
+[Install]
+WantedBy=multi-user.target

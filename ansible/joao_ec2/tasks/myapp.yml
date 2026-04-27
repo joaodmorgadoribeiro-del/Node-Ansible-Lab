@@ -1,0 +1,53 @@
+---
+- name: Create application directory
+  file:
+    path: /home/{{ ansible_user }}/myapp
+    state: directory
+    owner: "{{ ansible_user }}"
+    mode: "0755"
+
+- name: Copy Express app
+  copy:
+    src: index.js
+    dest: /home/{{ ansible_user }}/myapp/index.js
+    owner: "{{ ansible_user }}"
+    mode: "0644"
+
+- name: Copy package.json
+  copy:
+    src: package.json
+    dest: /home/{{ ansible_user }}/myapp/package.json
+    owner: "{{ ansible_user }}"
+    mode: "0644"
+
+- name: Install npm dependencies
+  npm:
+    path: /home/{{ ansible_user }}/myapp
+    production: yes
+  register: npm_result
+
+- name: Debug npm output
+  debug:
+    var: npm_result
+
+- name: Deploy systemd unit
+  template:
+    src: myapp.service.j2
+    dest: /etc/systemd/system/myapp.service
+    mode: "0644"
+
+- name: Reload systemd daemon
+  systemd_service:
+    daemon_reload: yes
+
+- name: Enable & start myapp service
+  systemd_service:
+    name: myapp
+    state: started
+    enabled: yes
+
+- name: Wait for port 3000
+  wait_for:
+    port: 3000
+    delay: 3
+    timeout: 30

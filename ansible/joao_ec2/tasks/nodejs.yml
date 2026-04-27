@@ -1,0 +1,23 @@
+---
+- name: Ensure apt cache is up-to-date
+  apt:
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Install prerequisites
+  apt:
+    name: [curl, gnupg]
+    state: present
+
+- name: Add NodeSource APT repo for Node {{ node_major }}
+  shell: |
+    curl -fsSL https://deb.nodesource.com/setup_{{ node_major }}.x | bash -
+  args:
+    executable: /bin/bash
+  register: result
+  changed_when: "'apt-get update' in result.stdout"
+
+- name: Install Node and npm
+  apt:
+    name: nodejs
+    state: present

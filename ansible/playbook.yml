@@ -1,0 +1,8 @@
+---
+- name: Node + Express via Ansible
+  hosts: web
+  become: true
+  vars:
+    node_major: "20"
+  roles:
+    - joao_ec2
